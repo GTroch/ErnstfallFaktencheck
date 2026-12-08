@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Faktencheck: Ernstfall</title>
+<meta name="claude:search" content="Anspruchsvolles Escape Game zur Quellenkritik mit echten, von Faktencheck-Redaktionen geprüften Falschmeldungen: erfundene Politikerzitate mit KI-Video, alte Videos in neuem Kontext, gefälschte Umfragen, manipulierte Diagramme, KI-Unwettervideos, Fake-Gewinnspiele und missverstandene Satire. Lernende ermitteln mit begrenztem Recherche-Budget, wählen passende Prüfwerkzeuge, werten Beweismittel aus und fällen ein Urteil. Fortschritt per vierstelligem Code speicherbar; dunkles Redaktions-Design mit Fallakten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game with real stakes: serious, investigative, still playful
+   IDEA a newsroom crisis desk: each room is a manila case file with evidence you must earn
+   PICTURE the exit door with eight letter slots (BELEGBAR), plus case files on the desk
+   COLOUR night ink ground, manila case files, white paper sources, stamp red, cyan "belegt"
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: door left, briefing right, case-file grid below; inside a case: file + evidence left, investigation right */
+:root{color-scheme:dark;--bg:#0f1317;--panel:#182027;--line:#2a3540;--ink:#e8edf1;--mut:#9fb0be;--red:#ff4b4b;--cy:#3cc8e0;--paper:#fbfaf6;--manila:#e6d3a0;--manink:#3b2f12}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,34px)}h3{font-size:20px}
+a{color:var(--cy)}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--cy)}.btn:focus-visible,.opt:focus-visible,.tool:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.btn.go{background:var(--cy);color:#05232a;border-color:var(--cy)}
+.btn.ghost{background:transparent}.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(5vw,16px)}
+.brand{font-family:Archivo,sans-serif;font-weight:800;font-size:18px;margin-right:auto}
+.brand small{font:600 13px Inter,sans-serif;color:var(--red);margin-left:6px}
+.pts{white-space:nowrap;color:var(--mut)}.pts b{color:var(--ink)}
+.code{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code output{font:700 20px/1 Archivo,sans-serif;letter-spacing:.12em;background:var(--paper);color:#111;padding:8px 10px;border-radius:8px;white-space:nowrap}
+.code input{width:7.5em;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0b0e11;color:var(--ink);text-transform:uppercase;letter-spacing:.1em}
+.msg{width:100%;font-size:14px;color:var(--mut)}.msg:empty{display:none}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">Operation Faktencheck <small>Ernstfall</small></div>
+  <div class="pts">Punkte: <b id="pts">0</b> / <span id="ptsMax">0</span></div>
+  <div class="code">
+    <span>Dein Code</span><output id="code">----</output>
+    <button class="btn" id="copy" type="button">Kopieren</button>
+    <label for="codeIn" class="pts">Code laden</label>
+    <input id="codeIn" maxlength="4" autocomplete="off" placeholder="z. B. K7QM">
+    <button class="btn" id="load" type="button">Laden</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.door{position:relative;border-radius:14px 14px 4px 4px;padding:clamp(18px,3vw,34px);background:linear-gradient(160deg,#3b4853,#232c34 55%,#1a2128);border:1px solid #4a5865;box-shadow:inset 0 0 0 10px #2b353e,inset 0 0 0 11px #46535f,0 30px 0 -12px #070a0c}
+.sign{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.sign span{background:var(--red);color:#fff;font:800 14px/1 Archivo,sans-serif;padding:7px 10px;border-radius:5px}
+.sign small{color:#c4d0da;font-size:13px}
+.lock{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1vw,10px);background:#0b0f12;border-radius:12px;padding:clamp(8px,1.6vw,16px);border:2px solid #4d5b67}
+.slot{aspect-ratio:3/4;display:grid;place-items:center;border-radius:7px;background:linear-gradient(#1c252c,#10161a);border:1px solid #33414c;font:800 clamp(18px,3.6vw,40px)/1 Archivo,sans-serif;color:#3b4a55}
+.slot.on{background:linear-gradient(#f7fcfd,#d7edf2);color:#08262d;border-color:var(--cy);animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.handle{display:flex;align-items:center;gap:14px;margin-top:20px;color:#c4d0da;font-size:14px}
+.handle i{display:block;width:84px;height:18px;border-radius:9px;background:linear-gradient(#9aa8b4,#56636e);box-shadow:0 4px 0 #0a0d10}
+.lamp{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 14px var(--red)}.lamp.open{background:var(--cy);box-shadow:0 0 14px var(--cy)}
+.mission p{color:#cfd9e1;max-width:64ch}
+.note{font-size:14px;color:var(--mut)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:560px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.rules b{display:block;font-family:Archivo,sans-serif;font-size:16px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.5em),1fr));gap:16px}
+.file{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:22px 16px 16px;border-radius:4px 12px 12px 12px;border:0;background:var(--manila);color:var(--manink);cursor:pointer;min-height:160px;box-shadow:0 6px 0 -2px #8f7c46}
+.file::before{content:"";position:absolute;top:-12px;left:0;width:42%;height:14px;background:var(--manila);border-radius:6px 6px 0 0}
+.file:hover:not([disabled]){transform:translateY(-3px)}
+.file[disabled]{cursor:not-allowed;filter:grayscale(.8) brightness(.55)}
+.file .n{font:700 13px/1 Archivo,sans-serif;opacity:.75}
+.file b{font:800 20px/1.1 Archivo,sans-serif}
+.file small{font-size:14px}
+.file .st{margin-top:auto;font-size:14px;font-weight:700}
+.file.done::after{content:"GEPRÜFT";position:absolute;right:12px;top:16px;border:3px solid #0b7f95;color:#0b7f95;font:800 13px/1 Archivo,sans-serif;padding:4px 6px;border-radius:5px;transform:rotate(8deg)}
+.file.exit{background:#5b1d22;color:#ffe1e1;box-shadow:0 6px 0 -2px #2b0c0f}.file.exit::before{background:#5b1d22}
+</style>
+
+<main id="app" class="wrap"></main>
+
+<style>
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:18px}
+.rhead h2{margin:0;margin-right:auto}
+.dots{display:flex;gap:6px}.dots i{width:28px;height:8px;border-radius:4px;background:var(--line)}.dots i.d{background:var(--cy)}.dots i.c{background:var(--ink)}
+.rgrid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){.side{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow:auto}}
+.akte{background:var(--manila);color:var(--manink);border-radius:4px 12px 12px 12px;padding:18px;margin-bottom:14px}
+.akte h3{color:var(--manink)}.akte p{margin:.3em 0}
+.akte .lbl{display:inline-block;background:var(--manink);color:var(--manila);font:700 12px/1 Inter,sans-serif;padding:5px 8px;border-radius:4px;margin-bottom:8px}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.info h3{color:var(--cy)}.info ul{padding-left:1.2em;margin:.4em 0}.info li{margin:.35em 0}
+.ask{background:#0c1114;border-left:4px solid var(--cy);padding:10px 14px;border-radius:6px;margin:12px 0;font-weight:600}
+.evid{background:#101a1f;border:1px dashed var(--cy);border-radius:12px;padding:14px}
+.evid h4{margin:0 0 8px;font:800 16px Archivo,sans-serif;color:var(--cy)}
+.ev{border-left:3px solid var(--cy);padding:6px 10px;margin:8px 0;font-size:15px;background:#0c1418;border-radius:0 6px 6px 0}
+.ev b{display:block;font-size:13px;color:var(--cy)}
+.ev.no{border-left-color:#6b7782;color:var(--mut)}.ev.no b{color:var(--mut)}
+.task{background:#141a1f;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,24px)}
+.q{font-weight:600;font-size:17px;margin:0 0 12px}.sit{color:var(--mut);margin:0 0 10px}
+.opts{display:grid;gap:8px;margin:14px 0}
+.opt{min-height:44px;text-align:left;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;border:2px solid var(--mut)}
+.opt.sq::before{border-radius:4px}
+.opt[aria-pressed=true]{border-color:var(--cy);background:#10303a}.opt[aria-pressed=true]::before{background:var(--cy);border-color:var(--cy)}
+.opt.right{border-color:var(--cy)}.opt.wrong{border-color:var(--red);background:#3a1418}
+.budget{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-weight:600}
+.budget i{width:18px;height:18px;border-radius:50%;background:var(--cy)}.budget i.used{background:var(--line)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:8px}
+.tool{min-height:56px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
+.tool small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.tool[disabled]{opacity:.4;cursor:not-allowed}.tool.used{border-color:var(--cy);opacity:1;background:#10303a}
+.mrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow select{min-height:44px;width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.mrow.wrong select{border-color:var(--red)}.mrow.right select{border-color:var(--cy)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.hint{background:#2a2312;border:1px solid #6b5a24;color:#f2e6c2;border-radius:10px;padding:10px 14px;margin-top:12px}
+.fb{border-radius:10px;padding:12px 14px;margin-top:12px}.fb b{display:block;margin-bottom:4px}
+.fb.ok{background:#0e2d33;border:1px solid var(--cy)}.fb.no{background:#3a1418;border:1px solid var(--red)}
+.fb .src-l{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
+</style>
+
+<style>
+.src{background:var(--paper);color:#1b1d20;border-radius:10px;overflow:hidden;margin:8px 0 4px;box-shadow:0 8px 0 -4px #06090b;font-size:15px}
+.src .pg{padding:12px 16px}
+.src .meta{font-size:13px;color:#666;margin:0 0 6px}.src p{margin:0 0 6px}
+.src.post .pg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px}
+.src .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#90a4ae,#455a64)}
+.src .h{font-weight:700}.src .h small{font-weight:400;color:#777}
+.src .media{background:#1d2327;color:#dfe6ea;border-radius:8px;padding:12px;margin:6px 0;font-size:14px}
+.src .media b{display:block;color:#fff}
+.src.chat{background:#dfe8e3;padding:12px}
+.src.chat .bub{background:#fff;border-radius:4px 12px 12px 12px;padding:10px 12px;max-width:94%}
+.src.chat .from{font-size:13px;font-weight:700;color:#2e7d6a;margin-bottom:2px}
+.src.chat .time{font-size:12px;color:#888;text-align:right}
+.src .url{color:#1a5fb4;text-decoration:underline;overflow-wrap:anywhere}
+.recon{font-size:12px;color:var(--mut);margin:2px 0 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;color:#1b1d20}
+.tbl th,.tbl td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left}.tbl td.r,.tbl th.r{text-align:right;white-space:nowrap}
+.chart{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+</style>
+
+<style>
+.done-panel{background:var(--panel);border:1px solid var(--cy);border-radius:14px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:560px){.done-panel{grid-template-columns:minmax(0,1fr)}}
+.big{font:800 clamp(64px,10vw,110px)/1 Archivo,sans-serif;background:var(--paper);color:#08262d;border-radius:14px;padding:10px 26px;text-align:center}
+.pw{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pw input{min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:#0b0e11;color:var(--ink);font:800 22px Archivo,sans-serif;letter-spacing:.2em;text-transform:uppercase;width:12em}
+.cert{background:var(--paper);color:#16191c;border-radius:16px;padding:clamp(20px,4vw,44px);border:10px solid #e3e0d7;max-width:860px;margin:0 auto}
+.cert h2,.cert h3{color:#16191c}
+.cert input{font:700 20px Inter,sans-serif;border:0;border-bottom:2px solid #16191c;background:transparent;color:#16191c;width:100%;max-width:420px;padding:6px 0}
+.stamp{display:inline-block;border:4px solid #1b8aa0;color:#1b8aa0;font:800 22px/1 Archivo,sans-serif;padding:8px 14px;border-radius:8px;transform:rotate(-6deg);margin:10px 0}
+.teacher{border-top:1px solid var(--line);padding-top:16px;color:var(--mut);font-size:15px}
+.teacher summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+.teacher li{margin:.3em 0}
+</style>
+
+<footer class="band"><div class="wrap teacher">
+<details>
+<summary>Hinweise für die Lehrkraft und Quellen</summary>
+<p><b>Lehrplanbezug:</b> WIn 9, LB 2.1, 1. Kompetenzerwartung (systematisch recherchieren, Informationen filtern und bewerten, Bedeutung aktueller Informationen erkennen). Level 2 nach dem Escape Game „Operation Faktencheck“ und der Faktencheck-Akademie: Die sechs Kriterien und die Methoden der Akademie (drei Fragen, Rückwärtssuche, Zitatsuche, Account-Prüfung, KI-Merkmale, Kontext, Satire) werden an echten, von Faktencheck-Redaktionen geprüften Fällen angewendet. Dauer ca. 90 Minuten.</p>
+<p><b>Was es anspruchsvoller macht:</b> In jeder Fallakte steht nur ein begrenztes Recherche-Budget zur Verfügung. Die Lernenden müssen entscheiden, welches Prüfwerkzeug sich lohnt; unnütze Schritte (Likes zählen, Kommentare lesen) kosten Zeit und Punkte. Die Urteile verlangen Differenzierung (z. B. „Ereignis echt, Video falsch“). Die Schlussredaktion enthält auch zutreffende Meldungen.</p>
+<p><b>Zur Auswahl:</b> Die Fälle stammen aus verschiedenen Themenfeldern (Politik, Daten, Wetter, Gesundheit, Betrug, Satire) und betreffen Akteure unterschiedlicher Richtungen. Ziel ist die Prüfmethode, nicht eine politische Bewertung. Die Beiträge auf der Seite sind nach den Beschreibungen der Faktenchecks nachgestellt; echte Bilder und Logos werden nicht gezeigt. Stand der Fälle: abgerufen am 08.12.2026.</p>
+<p><b>Speichercode:</b> 4 Zeichen (gelöste Räume und Punkte), unabhängig von Level 1 und der Akademie. Ein begonnener Raum wird nicht gespeichert.</p>
+<p><b>Quellen der Fälle:</b></p>
+<ul>
+<li>Raum 1: <a href="https://correctiv.org/faktencheck/2025/12/12/die-rentner-sollten-aus-diesem-land-verschwinden-fake-merz-zitat-kursiert-seit-monaten/">CORRECTIV, 12.12.2025: Fake-Merz-Zitat über Rentner</a></li>
+<li>Raum 2: <a href="https://correctiv.org/faktencheck/2026/01/09/anschlag-auf-berliner-stromnetz-angebliches-statement-der-vulkangruppe-stammt-aus-graffiti-film/">CORRECTIV, 09.01.2026: Angebliches Vulkangruppe-Video stammt aus Graffiti-Film</a></li>
+<li>Raum 3: <a href="https://www.mimikama.org/afd-bei-46-prozent-in-sachsen-anhalt-diese-umfrage-hat-es-nie-gegeben/">Mimikama, 02.09.2026: Gefälschte Insa-Umfrage Sachsen-Anhalt</a> · <a href="https://www.stuttgarter-zeitung.de/politik/afd-46-prozent-sachsen-anhalt-falsche-insa-umfrage-79433969.html">Stuttgarter Zeitung</a> · <a href="https://www.mimikama.org/?p=434148">Mimikama: KI-Umfrage „OSTA/Bild“</a></li>
+<li>Raum 4: <a href="https://correctiv.org/?p=178081">CORRECTIV, 07.03.2024: Manipulierter Politbarometer-Screenshot</a> · <a href="https://www.mimikama.org/?p=441672">Mimikama: Grafik Kinderimpfungen und Autismus</a> · <a href="https://www.mimikama.org/?p=418458">Mimikama: Wenn Statistiken täuschen</a></li>
+<li>Raum 5: <a href="https://www.mimikama.org/?p=431435">Mimikama: KI-Video zeigt keinen Hagel in Italien</a> · <a href="https://www.mimikama.org/?p=434756">Mimikama: Anak Krakatau – Ausbruch echt, Video nicht</a></li>
+<li>Raum 6: <a href="https://www.mimikama.org/allgemein/dm-whatsapp/">Mimikama: „dm feiert 100-jähriges Jubiläum“</a> · <a href="https://www.mimikama.org/aktuelles/whatsapp-fake-dm-frohe-weihnachten/">Mimikama: „DM Frohe Weihnachten“</a> · <a href="https://www.mimikama.org/live-gewinnspiele-facebook/muellerlive2/">Mimikama: Fake-Live-Gewinnspiele von Prominenten</a> · <a href="https://www.mimikama.org/?p=286424">Mimikama: Konto-Infos prüfen</a></li>
+<li>Raum 7: <a href="https://correctiv.org/faktencheck/2022/08/10/missverstandene-satire-nein-karl-lauterbach-sagte-nicht-dass-ein-atomkrieg-die-pandemie-frueher-beenden-koennte/">CORRECTIV, 10.08.2022: Missverstandene Satire über Karl Lauterbach</a> · <a href="https://correctiv.org/fakten-check/2018/02/01/der-postillon-ist-eine-satire-webseite/">CORRECTIV: Der Postillon ist eine Satire-Webseite</a></li>
+<li>Schlussredaktion: <a href="https://www.mimikama.org/?p=418846">Mimikama: Vance-Zitat nicht belegt</a> · <a href="https://www.mimikama.org/?p=418886">Mimikama: THW-Generatoren</a> · <a href="https://www.dpa.com/de/faktencheck">dpa-Faktencheck (Wagenknecht 2016, mRNA)</a> · CORRECTIV 09.01.2026 (Bekennerschreiben)</li>
+<li>Methoden: <a href="https://www.dpa.com/de/faktencheck-teens">dpa „Faktencheck Teens“ (CC BY 4.0)</a> · <a href="https://www.mimikama.org/?p=388957">Mimikama: Warum sogar Faktenchecker KI nutzen</a></li>
+</ul>
+</details>
+</div></footer>
+
+<script>
+{
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const WORD='BELEGBAR';
+const J=['stimmt','aus dem Zusammenhang gerissen','erfunden bzw. gefälscht','Satire'];
+const post=(n,h,b,m,media)=>`<div class="src post"><div class="pg"><div class="av"></div><div><div class="h">${n} <small>${h}</small></div><p>${b}</p>${media?`<div class="media">${media}</div>`:''}<p class="meta">${m}</p></div></div></div>`;
+const chat=(f,b,t)=>`<div class="src chat"><div class="bub"><div class="from">${f}</div>${b}<div class="time">${t}</div></div></div>`;
+const recon='<p class="recon">Nachgestellt nach der Beschreibung im Faktencheck.</p>';
+const T=(n,d,ev,ok)=>({n,d,ev,ok});
+
+const R=[
+{name:'Lagebesprechung',sub:'Wie Desinformation heute funktioniert',
+case:`<span class="lbl">Einsatzbefehl</span><h3>Willkommen im Krisenstab</h3><p>Level 1 war das Training. Jetzt bekommst du echte Fälle, die Faktencheck-Redaktionen wie CORRECTIV, Mimikama und dpa geprüft haben.</p><p>Diesmal hast du in jeder Fallakte nur ein begrenztes Recherche-Budget. Wähle deine Werkzeuge klug.</p>`,
+info:`<h3>Lage: Warum das Prüfen schwerer wird</h3><ul>
+<li>Desinformation ist ein Geschäftsmodell und ein politisches Mittel. Sie zielt auf Empörung, weil Empörung geteilt wird.</li>
+<li>Ein Fake geht in Sekunden viral, ein Faktencheck braucht Stunden, auch wenn Redaktionen inzwischen selbst KI einsetzen.</li>
+<li>KI macht Fälschungen billiger: erfundene Zitate bekommen ein passendes Video, gefälschte Umfragen ein professionelles Design.</li>
+<li>Fakes mischen oft Echtes und Falsches: Das Ereignis ist echt, das Video nicht. Das Bild ist echt, aber 20 Jahre alt.</li></ul>
+<p class="ask">Dein Werkzeugkoffer aus der Akademie: drei Fragen (Wer? Welche Belege? Was sagen andere?), Rückwärtssuche, Zitatsuche, Account-Prüfung, KI-Merkmale, Datencheck.</p>`,
+tasks:[
+{type:'match',q:'Welches Werkzeug passt am besten zu welchem Problem?',items:['Ein Foto soll „gestern“ entstanden sein.','Ein Politiker soll einen empörenden Satz gesagt haben.','Ein Promi-Profil verlost teure Preise.','Eine Grafik zeigt sensationelle Umfragewerte.'],choices:['Bilderrückwärtssuche','Zitat in Anführungszeichen suchen, Originalquelle prüfen','Konto-Infos prüfen (Alter, Land, Haken)','Institut und Auftraggeber prüfen, mit anderen Umfragen vergleichen'],a:[0,1,2,3],hint:'Jedes Problem hat sein eigenes Werkzeug aus der Akademie.',ex:'Profis wählen das Werkzeug nach dem Problem. In den Fallakten hast du nur begrenzt Zeit, deshalb ist diese Wahl entscheidend.'},
+{type:'match',q:'Fehlinformation oder Desinformation? Ordne zu.',items:['Jemand erstellt eine Umfrage-Grafik mit erfundenen Werten und verbreitet sie vor einer Wahl.','Eine Nutzerin teilt eine Satire-Schlagzeile, weil sie sie für echt hält.','Ein Kanal erzeugt per KI ein Video, in dem ein Politiker einen erfundenen Satz sagt.','Ein Opa leitet einen alten Kettenbrief weiter, um seine Familie zu warnen.'],choices:['Desinformation (absichtlich)','Fehlinformation (unabsichtlich)'],a:[0,1,0,1],hint:'Entscheidend ist die Absicht der Person, die den Inhalt erstellt oder teilt.',ex:'Wer fälscht, handelt absichtlich (Desinformation). Wer gutgläubig teilt, verbreitet eine Fehlinformation, macht sie aber trotzdem größer. Deshalb gilt: erst prüfen, dann teilen.'},
+{type:'mc',q:'Profis lesen eine verdächtige Seite nicht lange von oben nach unten. Was tun sie stattdessen?',opts:['Sie öffnen neue Tabs und prüfen, was andere seriöse Quellen über die Seite und die Behauptung sagen (Quellenlage).','Sie lesen die Seite dreimal hintereinander, bis sie sicher sind.','Sie vertrauen der Seite, wenn sie professionell gestaltet ist.','Sie zählen die Likes unter dem Beitrag.'],a:0,hint:'Denk an die dritte der drei Fragen.',ex:'Man nennt das „quer lesen“ (lateral reading). Eine Seite kann über sich selbst alles behaupten. Was andere über sie sagen, ist aussagekräftiger.'}]},
+
+{name:'Das Kanzler-Video',sub:'Ein empörendes Zitat geht viral',
+case:`<span class="lbl">Fallakte 1 · 2025</span><h3>„Ja, er hat es gesagt!“</h3><p>Auf TikTok und Facebook verbreitet sich ein Video. Darin scheint Bundeskanzler Friedrich Merz zu sagen: „Die Rentner sollten aus diesem Land verschwinden!“ Der Satz wird auf den 30.07.2025 datiert.</p>`+recon+post('tagesblick','@tagesblickdeuts','Ja, er hat es gesagt! Teilt das, bevor es gelöscht wird!','über 16.000 Likes','<b>Video</b>Merz am Rednerpult, darunter eingeblendet das Zitat. Dazwischen Bilder von Rentnern.'),
+info:`<h3>Hinweise für diese Akte</h3><ul><li>Erfundene Zitate sind einer der häufigsten Fakes. Mit KI lässt sich heute sogar ein passendes Video erzeugen.</li><li>Prüfe: Wo wurde der Satz angeblich gesagt? Gibt es eine Originalquelle (Rede, Interview, Archiv)?</li></ul>`,
+tasks:[
+{type:'inv',budget:3,q:'Ermittle! Du hast Zeit für drei Rechercheschritte.',tools:[
+T('Zitat in Anführungszeichen suchen','Suchmaschine und Pressedatenbank Genios','In der Pressedatenbank Genios und bei seriösen Medien findet sich die Formulierung nicht.',1),
+T('Textarchiv der Bundesregierung','Reden und Interviews des Kanzlers','Im Textarchiv der Bundesregierung taucht der Satz nirgends auf.',1),
+T('Bei der Bundesregierung nachfragen','Pressestelle anschreiben','Eine Regierungssprecherin bestätigt: Merz hat den Satz nie gesagt.',1),
+T('Hinweise im Beitrag prüfen','Kennzeichnungen, Beschreibung','Unter dem Video steht ein KI-Hinweis. KI-Inhalte über Personen des öffentlichen Lebens sind nach den TikTok-Richtlinien eigentlich nicht erlaubt.',1),
+T('Likes und Kommentare auswerten','Was sagen die Leute?','Über 16.000 Likes und viele empörte Kommentare. Das sagt nichts darüber, ob der Satz gefallen ist.',0),
+T('Profilbild des Accounts vergrößern','Wer ist das?','Ein Logo, das nach Nachrichten aussieht. Das beweist nichts.',0)],
+hint:'Ein Zitat prüfst du an der Quelle: Archiv, Datenbank, der Person selbst. Beliebtheit ist kein Beleg.',ex:'Genau so hat CORRECTIV den Fall geprüft: Pressedatenbank, Regierungsarchiv, Nachfrage bei der Bundesregierung.'},
+{type:'mc',q:'Dein Urteil zum Video?',opts:['Das Zitat ist erfunden, das Video vermutlich mit KI erzeugt.','Das Zitat stimmt, nur das Video ist schlecht geschnitten.','Der Satz ist aus dem Zusammenhang gerissen.','Es ist erkennbare Satire.'],a:0,hint:'Was ergab die Suche in Archiv und Datenbank, und was steht unter dem Video?',ex:'CORRECTIV (12.12.2025): Merz hat sich weder so noch ähnlich geäußert. Wahrscheinlich wurde mit einem KI-Videogenerator ein Avatar erzeugt, der den Satz spricht. Der älteste gefundene Beitrag mit dem Zitat stammt vom 30. Juli (Facebook). Die Videoversion kam im November mitten in der Rentendebatte hinzu.'},
+{type:'mc',q:'Bis Anfang Dezember wurde das Video über eine Million Mal ausgespielt. Erst nach einer Anfrage von CORRECTIV sperrte TikTok es. Was zeigt das am deutlichsten?',opts:['Plattformen reagieren oft zu spät, deshalb ist die eigene Prüfung vor dem Teilen so wichtig.','Wenn ein Video eine Million Mal läuft, ist es wahrscheinlich echt.','KI-Hinweise sorgen dafür, dass niemand ein Video glaubt.','Nach der Sperre war das Problem vollständig gelöst.'],a:0,hint:'Laut CORRECTIV waren auch nach der Sperre noch Varianten online.',ex:'Auch nach der Sperre kursierten laut CORRECTIV Varianten, teils mit neuer Tonspur. Reichweite ist kein Wahrheitsbeweis. Jede Person, die nicht teilt, bremst den Fake.'}]},
+
+{name:'Das Bekennervideo',sub:'Ein Anschlag, ein Video und die Frage nach dem Alter',
+case:`<span class="lbl">Fallakte 2 · 5. Januar 2026</span><h3>„Statement der Vulkangruppe“</h3><p>Nach einem Brandanschlag auf das Berliner Stromnetz haben Zehntausende Menschen im Südwesten Berlins tagelang keinen Strom. Eine Gruppe namens „Vulkangruppe“ bekennt sich schriftlich. Kurz darauf verbreitet sich ein Video.</p>`+recon+post('Reel','geteilt auf Facebook','Hier ist das Bekennervideo der Vulkangruppe zum Anschlag in Berlin!','über 1.000 Kommentare','<b>Video</b>Drei Vermummte sprechen in die Kamera, die Bildqualität ist körnig.'),
+info:`<h3>Hinweise für diese Akte</h3><ul><li>Bei Videos zu aktuellen Ereignissen musst du zwei Dinge getrennt prüfen: das <b>Ereignis</b> und das <b>Video</b>.</li><li>Standbilder lassen sich mit der Rückwärtssuche prüfen.</li></ul>`,
+tasks:[
+{type:'inv',budget:3,q:'Ermittle! Du hast Zeit für drei Rechercheschritte.',tools:[
+T('Rückwärtssuche mit Standbildern','Wo tauchte das Bild früher auf?','Treffer: ein Musikvideo mit dem Titel „Pure Hate und OGS“, im September 2010 auf YouTube hochgeladen, mit denselben drei Vermummten.',1),
+T('Nach dem Fundtitel weitersuchen','„Pure Hate“','Ein 75-minütiger Film über die Berliner Graffiti-Szene von 2004 enthält genau diesen Ausschnitt.',1),
+T('Ursprung des Reels zurückverfolgen','Wer hat es zuerst gepostet?','Der Ursprung scheint ein TikTok-Kanal mit wenigen Followern zu sein. Auf eine Anfrage reagiert er nicht.',1),
+T('Behörden zum Anschlag prüfen','Was sagen Polizei und Verfassungsschutz?','Verfassungsschutz und Berliner LKA halten das schriftliche Bekennerschreiben der Vulkangruppe für authentisch. Zu einem Video äußern sie sich nicht.',1),
+T('Video in Zeitlupe ansehen','Details erkennen','Du siehst drei Vermummte. Wann und wo das gefilmt wurde, erkennst du nicht.',0),
+T('Kommentare lesen','Was sagen andere Nutzer?','Über 1.000 Kommentare, viele empört. Belege findest du keine.',0)],
+hint:'Bei Videos zuerst die Herkunft klären: Wo tauchte das Material zum ersten Mal auf?',ex:'CORRECTIV fand den Ursprung per Rückwärtssuche mit Standbildern und anschließender Suche nach dem Titel.'},
+{type:'mc',q:'Welches Urteil ist am genauesten?',opts:['Das Video ist über 20 Jahre alt und hat nichts mit dem Anschlag zu tun. Das schriftliche Bekennerschreiben gilt dagegen als echt.','Der ganze Anschlag ist erfunden.','Video und Bekennerschreiben sind beide gefälscht.','Das Video ist echt, nur schlecht aufgenommen.'],a:0,hint:'Trenne Ereignis, Schreiben und Video.',ex:'CORRECTIV (09.01.2026) bewertete die Behauptung als falsch: Das Video stammt aus einem Graffiti-Film von 2004. Gleichzeitig halten Behörden und CORRECTIV das schriftliche Bekennerschreiben für authentisch. Ein genaues Urteil trennt beides.'},
+{type:'match',q:'Welches Kriterium aus Level 1 deckt welchen Mangel auf?',items:['Das Material ist von 2004.','Ein kleiner, unbekannter Kanal hat es zuerst verbreitet.','Zum Video wird keine Quelle genannt.','Das Video passt scheinbar perfekt zur aktuellen Nachrichtenlage.'],choices:['Aktualität','Urheber','Transparenz','Relevanz (scheinbar, aber falscher Zusammenhang)'],a:[0,1,2,3],hint:'Alter, Absender, Belege, Bezug zum Thema.',ex:'Gerade weil das Video thematisch so gut passt, wird es geglaubt. Relevanz allein reicht nicht, Herkunft und Alter müssen stimmen.'}]},
+
+{name:'Die Umfrage-Grafik',sub:'Unseriöse Datenquellen vor einer Wahl',
+case:`<span class="lbl">Fallakte 3 · Ende August 2026</span><h3>„AfD bei 46 Prozent“</h3><p>Wenige Tage vor der Landtagswahl in Sachsen-Anhalt am 6. September kursiert eine Grafik, die aussieht wie eine gewöhnliche Sonntagsfrage.</p>`+recon+`<div class="src"><div class="pg"><b>Sonntagsfrage Sachsen-Anhalt</b><p class="meta">angeblich: INSA im Auftrag der Mitteldeutschen Zeitung, 29.08.2026</p><table class="tbl"><tr><th>Partei</th><th class="r">Wert in der Grafik</th></tr><tr><td>AfD</td><td class="r">46 %</td></tr><tr><td>Linke</td><td class="r">10 %</td></tr><tr><td>SPD</td><td class="r">5 %</td></tr><tr><td>BSW</td><td class="r">über 5 %</td></tr><tr><td>Grüne</td><td class="r">knapp unter 5 %</td></tr></table><p class="meta">Angaben zur Zahl der Befragten: keine</p></div></div>`,
+info:`<h3>Hinweise für diese Akte</h3><ul><li>Seriöse Umfragen nennen Institut, Auftraggeber, Befragungszeitraum, Zahl der Befragten und Fehlerbereich.</li><li>Echte Umfragen veröffentlicht das Institut oder der Auftraggeber selbst.</li><li>Weicht eine Umfrage stark von allen anderen ab, ist Skepsis angebracht.</li></ul>`,
+tasks:[
+{type:'inv',budget:3,q:'Ermittle! Du hast Zeit für drei Rechercheschritte.',tools:[
+T('Veröffentlichungen des Instituts prüfen','Website des Umfrageinstituts','Die Umfrage ist nicht zu finden. Das Institut bezeichnet sie gegenüber der dpa als Fälschung.',1),
+T('Beim Auftraggeber nachfragen','Die genannte Zeitung','Die Zeitung bestreitet den Auftrag und kündigt an, rechtliche Schritte zu prüfen.',1),
+T('Mit anderen Umfragen vergleichen','Forschungsgruppe Wahlen, Infratest dimap',`<table class="tbl" style="color:inherit"><tr><th>Partei</th><th class="r">Fake</th><th class="r">echte Umfragen</th></tr><tr><td>Linke</td><td class="r">10 %</td><td class="r">13 % / 11 %</td></tr><tr><td>SPD</td><td class="r">5 %</td><td class="r">9 % / 8 %</td></tr><tr><td>Grüne</td><td class="r">&lt; 5 %</td><td class="r">6 % / 6 %</td></tr><tr><td>BSW</td><td class="r">&gt; 5 %</td><td class="r">3 % / 4 %</td></tr></table>Keine echte Umfrage sah die AfD bei einer absoluten Mehrheit.`,1),
+T('Herkunft der Grafik prüfen','Rückwärtssuche, Faktenchecks','Die Werte tauchen nur in dieser Grafik auf. Laut dpa ist die Grafik KI-generiert.',1),
+T('Zahl der Shares ermitteln','Wie oft geteilt?','Tausendfach geteilt. Das sagt nichts über die Echtheit.',0),
+T('Parteifarben kontrollieren','Stimmt das Design?','Die Farben sehen korrekt aus. Fälscher kopieren das Design echter Grafiken.',0)],
+hint:'Eine Umfrage prüfst du an ihrer Quelle (Institut, Auftraggeber) und im Vergleich mit anderen.',ex:'Die dpa fragte bei Institut und Zeitung nach. Beide bestätigten: Die Umfrage existiert nicht.'},
+{type:'mc',q:'Dein Urteil?',opts:['Fälschung: Die Umfrage existiert nicht, die Grafik ist laut dpa KI-generiert.','Echte Umfrage, nur etwas ungewöhnlich.','Fehlender Kontext: Die Werte stammen aus einer älteren Umfrage.','Satire eines bekannten Magazins.'],a:0,hint:'Was sagten Institut und Auftraggeber?',ex:'Mimikama (Stand 02.09.2026): Dass die AfD in Sachsen-Anhalt in Umfragen deutlich vorn lag, war keine Erfindung, die Grafik aber schon. Ein ähnlicher Fall im September 2026: Eine angebliche Sonntagsfrage „OSTA für Bild“. Die dpa fand per Suche einen älteren Beitrag mit derselben Grafik und dem kleinen Hinweis „Erstellt mit Grok Imagine“.'},
+{type:'multi',q:'Welche Angaben gehören zu einer seriösen Umfrage? Wähle alle passenden aus.',opts:['Name des Instituts und des Auftraggebers','Befragungszeitraum','Zahl der Befragten','Fehlerbereich (statistische Unsicherheit)','Ein professionelles Design mit Parteifarben','Viele Shares in sozialen Netzwerken'],a:[0,1,2,3],hint:'Was braucht man, um eine Umfrage nachprüfen zu können?',ex:'Die Fake-Grafik nannte zwar ein Institut, aber keine Befragtenzahl. Und das Institut hatte sie nie veröffentlicht. Design und Reichweite lassen sich leicht fälschen bzw. kaufen.'}]},
+
+{name:'Die Balken lügen',sub:'Manipulierte und irreführende Diagramme',
+case:`<span class="lbl">Fallakte 4 · März 2024 und später</span><h3>„Das Politbarometer ist kaputt!“</h3><p>Ein Nutzer auf X behauptet, das ZDF-Politbarometer sei „reine Propaganda“. Als Beweis zeigt er einen Screenshot der Sonntagsfrage mit seltsamen Balken.</p>`+recon+`<div class="src"><div class="pg"><b>Screenshot (Beschreibung laut Faktencheck)</b><ul style="margin:.3em 0;padding-left:1.2em"><li>CDU/CSU 30 %: Der Balken ragt über die Grafik hinaus.</li><li>AfD 19 %: niedrigster Balken der Grafik</li><li>BSW 5 %: Balken höher als der der AfD</li><li>FDP und Linke: gleicher Wert, unterschiedlich hohe Balken</li><li>SPD und Grüne: im Vergleich zur Union viel zu hoch</li></ul></div></div>`,
+info:`<h3>Hinweise für diese Akte</h3><ul><li>Zahlen in Diagrammen wirken objektiv, und genau das nutzen Fälscher aus.</li><li>Typische Tricks: veränderte Balken, eine y-Achse, die nicht bei 0 beginnt, Prozentangaben ohne Grundwert, alte Zahlen und die Verwechslung von gleichzeitigem Auftreten mit Ursache (Korrelation statt Kausalität).</li></ul>`,
+tasks:[
+{type:'multi',q:'Woran erkennst du schon ohne Recherche, dass am Screenshot etwas nicht stimmt? Wähle alle passenden aus.',opts:['19 % hat einen niedrigeren Balken als 5 %.','Zwei gleiche Werte haben unterschiedlich hohe Balken.','Ein Balken passt nicht in die Grafik.','Die Grafik zeigt Prozentwerte.','Die Parteien haben unterschiedliche Farben.'],a:[0,1,2],hint:'Bei einem korrekten Balkendiagramm gilt: gleicher Wert = gleiche Höhe, größerer Wert = höherer Balken.',ex:'Balkenhöhe und Wert passen nicht zusammen. Das ist ein inneres Warnsignal, das du ohne Werkzeug erkennst.'},
+{type:'mc',q:'Wie hat CORRECTIV bewiesen, dass der Screenshot manipuliert ist?',opts:['Die Werte wurden mit den Sendungen in der ZDF-Mediathek verglichen. Im Original vom 23.02.2024 waren die Balken korrekt, und das ZDF bestätigte, dass die verfälschte Grafik nie gesendet wurde.','CORRECTIV hat den Nutzer nach seiner Meinung gefragt.','Die Farben im Screenshot wurden mit dem ZDF-Logo verglichen.','Es wurde gezählt, wie oft der Screenshot geteilt wurde.'],a:0,hint:'Wo findet man das Original einer Fernsehsendung?',ex:'CORRECTIV (07.03.2024): Alle Prozentwerte stimmten, nur die Balkenhöhen waren verändert, und zwar nicht vom ZDF. Die Werte auf wahlrecht.de halfen, die richtige Sendung zu finden. Ein echter Ausschnitt plus Manipulation wirkt besonders glaubwürdig.'},
+{type:'mc',q:'Welcher Trick steckt in diesem Diagramm?',card:`<div class="src"><div class="pg"><b>Werbung: „Unser Akku hält VIEL länger!“</b><p class="meta">Beispiel erfunden</p><svg class="chart" viewBox="0 0 360 200" role="img" aria-label="Balkendiagramm: Modell X 10,2 Stunden, Konkurrenz 9,8 Stunden, y-Achse beginnt bei 9,6"><line x1="50" y1="20" x2="50" y2="170" stroke="#333"/><line x1="50" y1="170" x2="340" y2="170" stroke="#333"/><text x="44" y="174" font-size="12" text-anchor="end" fill="#333">9,6</text><text x="44" y="96" font-size="12" text-anchor="end" fill="#333">9,9</text><text x="44" y="24" font-size="12" text-anchor="end" fill="#333">10,2</text><rect x="90" y="20" width="80" height="150" fill="#0b7f95"/><rect x="220" y="120" width="80" height="50" fill="#9aa7b1"/><text x="130" y="190" font-size="13" text-anchor="middle" fill="#333">Modell X: 10,2 h</text><text x="260" y="190" font-size="13" text-anchor="middle" fill="#333">Konkurrenz: 9,8 h</text></svg></div></div>`,opts:['Die y-Achse beginnt bei 9,6 statt bei 0. Ein Unterschied von 0,4 Stunden sieht aus wie das Dreifache.','Die Werte sind falsch eingetragen.','Es fehlen die Farben für die Legende.','Hier gibt es keinen Trick.'],a:0,hint:'Schau, bei welchem Wert die senkrechte Achse beginnt.',ex:'10,2 h gegenüber 9,8 h sind rund 4 % Unterschied. Weil die Achse bei 9,6 beginnt, wirkt der Balken dreimal so hoch. Mimikama nennt die Achsenmanipulation als einen der häufigsten Statistiktricks.'},
+{type:'multi',q:'Eine Grafik behauptet: „Früher war 1 von 88 Kindern autistisch, heute 1 von 30 – seit es bis zu 90 Impfstoffe gibt.“ Welche Probleme fand Mimikama? Wähle alle passenden aus.',opts:['„1 von 88“ ist eine Schätzung für Achtjährige in 14 US-Erhebungsgebieten im Jahr 2008. Die Zahl ist alt und regional begrenzt.','Für „1 von 30“ im Jahr 2026 fand sich keine passende Erhebung der US-Gesundheitsbehörde CDC.','Für „bis zu 90 Impfstoffe“ fehlt eine nachvollziehbare Rechnung.','Dass zwei Zahlen gleichzeitig steigen, beweist nicht, dass das eine das andere verursacht.','Weil die Grafik eine US-Behörde nennt, ist alles belegt.'],a:[0,1,2,3],hint:'Eine Behörde zu nennen ist noch kein Beleg. Prüfe Jahr, Ort und Rechnung jeder Zahl.',ex:'Mimikama bewertete die Grafik als irreführend. Sie mischt eine alte, regionale Zahl mit unbelegten Zahlen und stellt einen ursächlichen Zusammenhang her, den die Daten nicht zeigen (Korrelation ist keine Kausalität).'}]},
+
+{name:'Hagel und Vulkan',sub:'KI-Videos zu echten Naturereignissen',
+case:`<span class="lbl">Fallakte 5 · Sommer 2026</span><h3>„Riesige Hagelkörner in Italien“</h3><p>Ein Reel zeigt angeblich extrem großen Hagel in San Benedetto del Tronto. Eingeblendet: „21. Juli 2026, 21 Uhr“.</p>`+recon+post('Wetter-Alarm','Reel','Unfassbar! Heute Abend in San Benedetto del Tronto!','tausendfach geteilt','<b>Video</b>Hagelkörner in Golfballgröße prasseln auf eine Straße mit Geschäften.'),
+info:`<h3>Hinweise für diese Akte</h3><ul><li>KI-Fakes hängen sich gern an echte Ereignisse. Das macht sie besonders glaubwürdig.</li><li>KI-Merkmale: verzerrte Schrift, verschwindende oder verformte Personen und Gegenstände, unlogische Bewegungen</li><li>KI-Erkennungstools geben Hinweise, aber keine Gewissheit.</li></ul>`,
+tasks:[
+{type:'inv',budget:3,q:'Ermittle! Du hast Zeit für drei Rechercheschritte.',tools:[
+T('Rückwärtssuche mit Standbildern','Wo und wann tauchte das Video zuerst auf?','Ein TikTok-Video mit derselben Szene wurde bereits am 29. April 2026 veröffentlicht, ohne Ortsangabe.',1),
+T('Standbilder genau prüfen','Schrift, Hände, Gegenstände','Die Schrift auf einem Ladenschild ist unleserlich verzerrt. Das ist ein typischer KI-Fehler.',1),
+T('KI-Erkennungstools nutzen','Online-Prüfwerkzeuge','Mehrere Tools stufen das Material mit sehr hoher Wahrscheinlichkeit als KI-generiert ein. Solche Tools können sich aber irren.',1),
+T('Wetterberichte und Medien prüfen','Gab es das Unwetter?','In der Region kam es im Juli 2026 tatsächlich zu einem schweren Hagelereignis. Das echte Ereignis macht das Reel glaubwürdig.',1),
+T('Ton lauter stellen','Hagelgeräusche','Du hörst Prasseln. Ob es echt ist, kannst du nicht sagen.',0),
+T('Kommentare lesen','Augenzeugen?','Viele schreiben „Wahnsinn!“, niemand belegt etwas.',0)],
+hint:'Kombiniere: Wann tauchte das Video zuerst auf? Gibt es Bildfehler? Was ist wirklich passiert?',ex:'Mimikama kombinierte Rückwärtssuche, Bildanalyse und KI-Tools und prüfte zusätzlich das echte Ereignis.'},
+{type:'mc',q:'Dein Urteil?',opts:['Ein schweres Unwetter gab es, aber dieses Video zeigt es nicht. Es war schon im April online und ist sehr wahrscheinlich KI-generiert.','Das Video ist echt, weil es das Unwetter wirklich gab.','Das Unwetter ist erfunden.','Das Video ist echt, aber im falschen Monat gefilmt.'],a:0,hint:'Prüfe Ereignis und Video getrennt.',ex:'Mimikama bewertete die Behauptung als falsch. Gerade der echte Hintergrund macht solche Fakes gefährlich: Wer vom Unwetter gehört hat, hält das Video leicht für einen weiteren Beleg.'},
+{type:'mc',q:'Im September 2026 kursiert ein Video vom Ausbruch des Vulkans Anak Krakatau mit Häusern, Autos und fliehenden Menschen. Nach etwa sechs Sekunden ist eine von fünf Personen einfach verschwunden, Hände wirken verbogen. Was folgt daraus?',opts:['Der Ausbruch kann echt sein, das Video ist es nicht. Ereignis und Video müssen getrennt geprüft werden.','Weil Menschen verschwinden, gab es keinen Ausbruch.','Bildfehler entstehen durch schlechtes Internet, das Video ist echt.','Man kann gar nichts sagen.'],a:0,hint:'Was ist ein typischer KI-Fehler, und was sagt er über das Ereignis selbst?',ex:'Laut Mimikama (mit Verweis auf AFP, 24.09.2026): Der Ausbruch war echt, das Video nicht. Personen, die plötzlich verschwinden, sind ein klassisches KI-Merkmal.'}]},
+
+{name:'Das Geschenk',sub:'Fake-Gewinnspiele und falsche Promi-Profile',
+case:`<span class="lbl">Fallakte 6 · immer wieder, besonders vor Weihnachten</span><h3>„Hol dir deine, bevor das Angebot abläuft“</h3><p>Eine Freundin schickt dir diese Nachricht. Mimikama warnt seit Jahren vor dieser Masche, die immer wieder neu auftaucht.</p>`+recon+chat('Lea','Wow, dm feiert sein 100-jähriges Jubiläum und vergibt kostenlose Gutscheine und Geschenke. Ich habe meine gerade erhalten; hol dir deine, bevor das Angebot abläuft. <span class="url">www.dm-drogerle.net</span>','18:12'),
+info:`<h3>Hinweise für diese Akte</h3><ul><li>Fake-Gewinnspiele missbrauchen bekannte Markennamen, um Daten zu sammeln, Abos unterzuschieben oder Reichweite aufzubauen.</li><li>Sie verbreiten sich über Freunde, denn wer weiterleitet, hat meist selbst mitgemacht.</li><li>Prüfe die Internetadresse Buchstabe für Buchstabe.</li></ul>`,
+tasks:[
+{type:'inv',budget:3,q:'Ermittle! Du hast Zeit für drei Rechercheschritte. Achtung: Nicht jeder Schritt ist ungefährlich.',tools:[
+T('Internetadresse genau lesen','Buchstabe für Buchstabe','„dm-drogerle.net“ statt der offiziellen Adresse „dm.de“. Aus „ie“ wurde „le“, eine nachgebaute Adresse.',1),
+T('Offizielle Website der Firma prüfen','Echte Aktionen stehen dort','Auf der offiziellen Seite findet sich keine solche Aktion. Echte Gewinnspiele veröffentlichen Unternehmen auf ihren eigenen Kanälen.',1),
+T('Bei Faktencheckern suchen','z. B. Mimikama','Mimikama kennt die Masche: Nach ein paar sinnlosen Fragen wird man auf Werbe- und Gewinnspielseiten weitergeleitet. Bei einer ähnlichen Weihnachtsmasche drohte ein Abo für 3,99 € pro Woche.',1),
+T('Lea fragen, ob sie etwas bekommen hat','Hat es geklappt?','Sie hat nichts bekommen. Um den „Gewinn“ zu erhalten, sollte sie die Nachricht an viele Kontakte weiterleiten, genau das hat sie getan.',1),
+T('Link anklicken, um es zu testen','Nur mal schauen','Schlechte Idee! Du landest auf einer Seite, die Daten sammelt und dich zu Abos locken will. Links aus Kettenbriefen testet man nicht.',0),
+T('Logo in der Nachricht prüfen','Sieht es echt aus?','Logos lassen sich beliebig kopieren. Das beweist nichts.',0)],
+hint:'Die Adresse, die offizielle Quelle und das Wissen der Faktenchecker bringen dich weiter. Klicken gehört nicht dazu.',ex:'Die drei sichersten Schritte: Adresse lesen, offizielle Seite prüfen, bei Faktencheckern nachsehen. Alles ohne den Link zu öffnen.'},
+{type:'mc',q:'Dein Urteil und deine Reaktion?',opts:['Betrug bzw. Datensammelei unter fremdem Namen: nicht klicken, nicht weiterleiten, Lea Bescheid geben.','Echtes Jubiläumsgeschenk: schnell mitmachen.','Harmlos, solange man keine Bankdaten eingibt.','Erst weiterleiten, dann prüfen.'],a:0,hint:'Was bezweckt die Aufforderung zum Weiterleiten?',ex:'Mimikama warnt: Wer so einen Link von einem Kontakt bekommt, weiß, dass dieser Kontakt gerade selbst mitgemacht hat. Die Weiterleitung ist der Motor der Masche.'},
+{type:'multi',q:'Auf Facebook läuft ein „Live-Gewinnspiel“ des Fußballers Thomas Müller, Profilname: „Thomas muller live“. Welche Prüfschritte entlarven das Konto? Wähle alle passenden aus.',opts:['Schreibweise prüfen: „muller“ statt „Müller“','Mit dem offiziellen, verifizierten Profil vergleichen','Konto-Infos prüfen: Seit wann gibt es das Konto, aus welchem Land wird es betrieben?','Das Profilbild zeigt Thomas Müller, also ist es echt.','Viele Kommentare zeigen, dass es seriös ist.'],a:[0,1,2],hint:'Fotos und Kommentare lassen sich leicht fälschen bzw. kaufen.',ex:'Mimikama zeigt: Unter „Infos zu diesem Konto“ sieht man Erstellungsdatum und Land. Viele Fake-Gewinnspielkonten sind sehr neu und werden nicht aus Deutschland betrieben. Offizielle Aktionen laufen über verifizierte Profile.'}]},
+
+{name:'Satire oder Skandal?',sub:'Wenn der Witz zur Falschmeldung wird',
+case:`<span class="lbl">Fallakte 7 · August 2022</span><h3>„Unglaublich, was der Minister jetzt sagt!“</h3><p>Am 4. August 2022 verbreitet sich auf Facebook ein angebliches Zitat des damaligen Gesundheitsministers Karl Lauterbach: Ein Atomkrieg könne die Pandemie früher beenden. Viele Kommentare sind empört.</p>`+recon+post('Klartext Deutschland','Facebook-Seite','Unglaublich, was der Minister jetzt sagt! [Bild mit Zitat]','Hunderte Kommentare wie „Kranker Mensch“','<b>Bild</b>Foto des Ministers mit dem Zitat in großer Schrift, ohne Quellenangabe.'),
+info:`<h3>Hinweise für diese Akte</h3><ul><li>Satire übertreibt bewusst und ist erlaubt.</li><li>Zum Problem wird sie, wenn der Hinweis auf die Quelle beim Teilen verloren geht.</li><li>Prüfe: Woher stammt der Satz ursprünglich?</li></ul>`,
+tasks:[
+{type:'inv',budget:3,q:'Ermittle! Du hast Zeit für drei Rechercheschritte.',tools:[
+T('Bild per Rückwärtssuche prüfen','Wo tauchte das Bild zuerst auf?','Treffer: ein Satire-Artikel des „Postillon“ vom 28. Februar 2022. Überschrift und Titelbild (der Minister neben einer Explosion) stimmen überein.',1),
+T('Selbstbeschreibung der Quelle lesen','FAQ / Über uns','Der Postillon schreibt in seinen FAQ sinngemäß: Nein, was dort steht, stimmt nicht. Alles ist Satire.',1),
+T('Seriöse Medien durchsuchen','Hat der Minister das gesagt?','Keine seriöse Quelle berichtet über eine solche Aussage.',1),
+T('Kommentare auswerten','Was meinen die Leute?','Viele halten das Zitat für echt und sind empört. Belege nennt niemand.',0),
+T('Bild vergrößern','Ist das Foto echt?','Das Foto des Ministers ist echt. Es sagt aber nichts über das Zitat.',0)],
+hint:'Die Herkunft des Satzes ist der Schlüssel.',ex:'CORRECTIV (10.08.2022) fand den Satire-Ursprung mit einer Rückwärtssuche. Der Facebook-Beitrag nannte keine Quelle und enthielt keinen Satire-Hinweis.'},
+{type:'mc',q:'Dein Urteil?',opts:['Satire, die ohne Hinweis geteilt wurde. Als Nachricht verstanden ist sie eine Falschinformation.','Echtes Zitat, nur ungeschickt formuliert.','Der Postillon hat absichtlich Desinformation verbreitet.','Aus dem Zusammenhang gerissenes echtes Zitat.'],a:0,hint:'Wer hat den Satz erfunden, und mit welcher Absicht? Was wurde beim Teilen weggelassen?',ex:'Satire selbst ist legitim und für Kenner erkennbar. Wer sie ohne Hinweis als Nachricht teilt, macht daraus eine Falschinformation. CORRECTIV hat ähnliche Fälle mehrfach geprüft, etwa eine Postillon-Satire über Marie-Agnes Strack-Zimmermann (FDP), die 2024 wieder ohne Kennzeichnung kursierte.'},
+{type:'mc',q:'Die Seite „Klartext Deutschland“ teilt die Satire ohne Hinweis, obwohl sie es besser wissen könnte. Viele Leser teilen weiter, weil sie es glauben. Wie ordnest du das ein?',opts:['Wer bewusst den Satire-Hinweis weglässt, betreibt Desinformation. Gutgläubige Leser verbreiten eine Fehlinformation.','Alle Beteiligten betreiben Satire.','Niemand trägt Verantwortung, weil es ja Satire war.','Nur der Postillon ist verantwortlich.'],a:0,hint:'Erinnere dich an die Lagebesprechung: Entscheidend ist die Absicht.',ex:'Verantwortung hat jeder, der teilt. Die bewusste Täuschung beginnt dort, wo der Kontext absichtlich entfernt wird. (Seitenname im Beispiel erfunden.)'}]},
+
+{name:'Schlussredaktion',sub:'Was kommt in die Morgenausgabe?',
+case:`<span class="lbl">Letzte Akte</span><h3>Redaktionsschluss 23:30 Uhr</h3><p>Die Chefredakteurin legt dir sechs Meldungen vor. Nur was belegt ist, darf gedruckt werden. Achtung: Nicht alles ist falsch!</p>`,
+info:`<h3>Deine Entscheidungshilfe</h3><ul><li>Wer? Welche Belege? Was sagen andere seriöse Quellen?</li><li>Ereignis und Material getrennt prüfen</li><li>Auch Wahres kann überprüft werden. Faktenchecks bestätigen auch.</li></ul>`,
+tasks:[
+{type:'match',q:'Entscheide für jede Meldung: drucken oder stoppen?',items:['Behörden stufen das schriftliche Bekennerschreiben der „Vulkangruppe“ zum Anschlag auf das Berliner Stromnetz als authentisch ein.','Neues Video zeigt die Vermummten der „Vulkangruppe“ beim Bekenntnis zum Anschlag.','US-Vizepräsident JD Vance bezweifelt nach dem Stromausfall, dass Deutschland US-Soldaten schützen kann.','Beim Stromausfall fehlten Notstromaggregate, weil das THW seine Geräte an die Ukraine abgegeben hat.','Sahra Wagenknecht wurde 2016 mit einer Torte attackiert.','mRNA-Impfstoffe verändern das menschliche Erbgut.'],choices:['drucken (belegt)','stoppen (falsch oder nicht belegt)'],a:[0,1,1,1,0,1],hint:'Zwei Meldungen sind belegt. Eine davon kennst du aus Fallakte 2.',ex:'Bekennerschreiben: von Behörden als authentisch eingestuft (CORRECTIV). Video: Graffiti-Film von 2004. Vance: keine belegbare Äußerung, das Video ist aus Archivmaterial zusammengeschnitten, der Ton sehr wahrscheinlich künstlich erzeugt (Mimikama). THW: Die Aggregate für die Ukraine wurden zusätzlich beschafft, in Berlin standen genug zur Verfügung (Mimikama). Wagenknecht: Die Tortenattacke 2016 gab es wirklich (dpa). mRNA: verändert kein Erbgut (dpa).'}]}
+];
+const MAX=R.reduce((s,r)=>s+r.tasks.length*2,0);
+
+let S={mask:0,score:0};let C=null;
+const $=id=>document.getElementById(id);const app=$('app');
+function enc(){const d=(S.mask&511)|(Math.min(S.score,127)<<9);const c=(d*23+7)%16;let v=((d^0x5E21)|(c<<16))>>>0;let s='';for(let i=0;i<4;i++){s=AL[v&31]+s;v=v>>>5}return s}
+function dec(str){str=(str||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(str.length!==4)return null;let v=0;for(const ch of str){const i=AL.indexOf(ch);if(i<0)return null;v=v*32+i}const c=v>>>16,d=(v&0xFFFF)^0x5E21;if((d*23+7)%16!==c)return null;return {mask:d&511,score:Math.min(d>>>9,MAX)}}
+const has=i=>(S.mask>>i)&1;
+function open(i){if(i===0)return true;if(i<=7)return has(0);return [1,2,3,4,5,6,7].every(has)}
+function save(){try{localStorage.setItem('faktencheck-ernstfall',JSON.stringify(S))}catch(e){}}
+function bar(){$('pts').textContent=S.score;$('ptsMax').textContent=MAX;$('code').textContent=enc()}
+function say(t){$('msg').textContent=t}
+
+function home(){
+ C=null;bar();
+ const done=[...Array(8)].filter((_,i)=>has(i)).length;
+ const slots=[...WORD].map((ch,i)=>`<div class="slot ${has(i)?'on':''}">${has(i)?ch:'?'}</div>`).join('');
+ const cards=R.map((r,i)=>{const o=open(i),d=has(i);
+  const st=d?(i<8?`Gelöst · Buchstabe ${WORD[i]}`:'Ausgabe gedruckt!'):o?`${r.tasks.length} Aufgaben`:(i===8?'Gesperrt: erst alle sieben Fallakten':'Gesperrt: erst die Lagebesprechung');
+  return `<button class="file ${d?'done':''} ${i===8?'exit':''}" data-r="${i}" ${o?'':'disabled'} type="button"><span class="n">${i===0?'Start':i===8?'Finale':'Fallakte '+i}</span><b>${r.name}</b><small>${r.sub}</small><span class="st">${st}</span></button>`}).join('');
+ app.innerHTML=`<section class="band hero">
+ <div class="door"><div class="sign"><span>AUSGANG</span><small>${done} von 8 Buchstaben</small></div><div class="lock">${slots}</div>
+ <div class="handle"><i></i><span class="lamp ${has(8)?'open':''}"></span><span>${has(8)?'Tür offen':'Tür verriegelt'}</span></div></div>
+ <div class="mission"><h1>Ernstfall in der Redaktion</h1>
+ <p>Diesmal ist es kein Training. Auf deinem Tisch liegen sieben Fallakten mit echten Falschmeldungen, die Faktencheck-Redaktionen wie CORRECTIV, Mimikama und die dpa geprüft haben. Ermittle wie ein Profi, fälle ein begründetes Urteil und entscheide am Ende, was in die Zeitung darf.</p>
+ <div class="rules"><div><b>Begrenzte Zeit</b>In jeder Akte reicht die Zeit nur für drei Rechercheschritte.</div><div><b>Echte Fälle</b>Die Beiträge sind nach den Faktenchecks nachgestellt.</div><div><b>Genau urteilen</b>Oft ist nicht alles falsch. Trenne Ereignis und Material.</div></div>
+ <p class="note">Voraussetzung: Level 1 „Operation Faktencheck“ und die Faktencheck-Akademie. Notiere deinen Speichercode oben.</p></div></section>
+ <section class="band" style="padding-top:0"><h2>Fallakten auf dem Schreibtisch</h2><div class="map">${cards}</div></section>`;
+ app.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>enter(+b.dataset.r)));
+}
+
+function enter(i){C={r:i,t:0,tries:0,hint:false,pick:null,gained:0,solved:false,ev:[],used:[]};room();window.scrollTo(0,0)}
+function evHTML(){return C.ev.length?`<div class="evid"><h4>Beweismittel</h4>${C.ev.join('')}</div>`:''}
+function room(){
+ const r=R[C.r],t=r.tasks[C.t];
+ const dots=r.tasks.map((x,k)=>`<i class="${k<C.t?'d':k===C.t?'c':''}"></i>`).join('');
+ let body='';
+ if(t.type==='inv'){body=`<div class="budget" id="bud"></div><div class="tools">${t.tools.map((x,k)=>`<button type="button" class="tool" data-k="${k}">${x.n}<small>${x.d}</small></button>`).join('')}</div>`}
+ else if(t.type==='mc'||t.type==='multi'){C.pick=C.pick??(t.type==='multi'?[]:null);
+  body=`<div class="opts">${t.opts.map((o,k)=>`<button type="button" class="opt ${t.type==='multi'?'sq':''}" data-o="${k}" aria-pressed="false">${o}</button>`).join('')}</div>`}
+ else{body=t.items.map((it,k)=>`<div class="mrow" id="m${k}"><span>${it}</span><select id="sel${k}" aria-label="Zuordnung ${k+1}"><option value="">– bitte wählen –</option>${t.choices.map((c,j)=>`<option value="${j}">${c}</option>`).join('')}</select></div>`).join('')}
+ const lbl={multi:' · Mehrfachauswahl',inv:' · Ermittlung'}[t.type]||'';
+ app.innerHTML=`<section class="band"><div class="rhead"><button class="btn ghost" id="back" type="button">← Schreibtisch</button><h2>${C.r===0?'Lagebesprechung':C.r===8?'Schlussredaktion':'Fallakte '+C.r+': '+r.name}</h2><div class="dots">${dots}</div></div>
+ <div class="rgrid"><aside class="side"><div class="akte">${r.case}</div><div class="info">${r.info}</div><div id="evBox">${evHTML()}</div></aside>
+ <div class="task"><p class="note">Aufgabe ${C.t+1} von ${r.tasks.length}${lbl}</p>${t.sit?`<p class="sit">${t.sit}</p>`:''}<p class="q">${t.q}</p>${t.card||''}${body}
+ <div id="hintBox"></div><div id="fb"></div>
+ <div class="acts"><button class="btn" id="hintBtn" type="button">Hilfekarte (−1 Punkt)</button>${t.type==='inv'?'':'<button class="btn go" id="check" type="button">Prüfen</button>'}<button class="btn go" id="next" type="button" hidden>${C.t+1<r.tasks.length?'Weiter':(C.r===8?'Zum Türschloss':'Akte schließen')}</button></div></div></div></section>`;
+ $('back').onclick=home;
+ $('hintBtn').onclick=()=>{if(C.hint||C.solved)return;C.hint=true;$('hintBox').innerHTML=`<div class="hint"><b>Hilfekarte:</b> ${t.hint}</div>`;$('hintBtn').disabled=true};
+ $('next').onclick=nextTask;
+ if(t.type==='inv'){budget(t);app.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>useTool(t,+b.dataset.k)));return}
+ app.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{if(C.solved)return;const k=+b.dataset.o;
+  if(t.type==='mc'){C.pick=k;app.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.o===k)))}
+  else{const i=C.pick.indexOf(k);i<0?C.pick.push(k):C.pick.splice(i,1);b.setAttribute('aria-pressed',String(i<0))}}));
+ $('check').onclick=()=>check(t);
+}
+function budget(t){const left=t.budget-C.used.length;$('bud').innerHTML=`Recherche-Zeit: ${[...Array(t.budget)].map((_,k)=>`<i class="${k<C.used.length?'used':''}"></i>`).join('')} <span class="note">${left} ${left===1?'Schritt':'Schritte'} übrig</span>`}
+function useTool(t,k){
+ if(C.solved||C.used.includes(k))return;
+ C.used.push(k);const x=t.tools[k];
+ C.ev.push(`<div class="ev ${x.ok?'':'no'}"><b>${x.ok?'Befund':'Kein Erkenntnisgewinn'} · ${x.n}</b>${x.ev}</div>`);
+ $('evBox').innerHTML=evHTML();
+ const b=app.querySelector(`.tool[data-k="${k}"]`);b.classList.add('used');b.disabled=true;
+ budget(t);
+ if(C.used.length<t.budget){fb(x.ok?'ok':'no',`<b>${x.ok?'Neuer Befund':'Das hat nichts gebracht'}</b>${x.ev}`);return}
+ app.querySelectorAll('.tool').forEach(e=>e.disabled=true);
+ const u=C.used.filter(i=>t.tools[i].ok).length;
+ let p=u===t.budget?2:u>=1?1:0;if(C.hint)p=Math.max(0,p-1);
+ let extra='';
+ if(u===0){const f=t.tools.findIndex(z=>z.ok);const z=t.tools[f];C.ev.push(`<div class="ev"><b>Tipp der Chefredakteurin · ${z.n}</b>${z.ev}</div>`);$('evBox').innerHTML=evHTML();extra=' Die Chefredakteurin hilft dir mit einem Befund aus, damit du weiterarbeiten kannst.'}
+ C.gained+=p;C.solved=true;
+ fb(u?'ok':'no',`<b>Ermittlung abgeschlossen: ${u} von ${t.budget} Schritten brachten Befunde. +${p} ${p===1?'Punkt':'Punkte'}</b>${t.ex}${extra} Deine Beweismittel stehen links.`);
+ $('hintBtn').hidden=true;$('next').hidden=false;$('next').focus();
+}
+function check(t){
+ let ok=false;
+ if(t.type==='mc'){if(C.pick===null){fb('no','Wähle zuerst eine Antwort.');return}ok=C.pick===t.a;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('wrong',!ok&&+x.dataset.o===C.pick))}
+ else if(t.type==='multi'){if(!C.pick.length){fb('no','Wähle mindestens eine Antwort.');return}ok=C.pick.length===t.a.length&&t.a.every(x=>C.pick.includes(x))}
+ else{const v=t.items.map((_,k)=>$('sel'+k).value);if(v.some(x=>x==='')){fb('no','Ordne zuerst alle Zeilen zu.');return}
+  ok=true;v.forEach((x,k)=>{const r=+x===t.a[k];$('m'+k).className='mrow '+(r?'right':'wrong');if(!r)ok=false})}
+ C.tries++;
+ if(!ok){let extra='';if(t.type==='multi')extra=C.pick.length<t.a.length?' Es fehlt noch etwas.':C.pick.length>t.a.length?' Du hast zu viel ausgewählt.':' Mindestens eine Auswahl stimmt nicht.';
+  fb('no',`<b>Das hält der Prüfung nicht stand.</b>${t.type==='match'?'Die rot markierten Zeilen stimmen noch nicht.':'Sieh dir deine Beweismittel und die Hinweise noch einmal an.'+extra}${C.tries>=2&&!C.hint?' Die Hilfekarte kann helfen.':''}`);return}
+ const p=Math.max(0,(C.tries===1?2:C.tries===2?1:0)-(C.hint?1:0));C.gained+=p;C.solved=true;
+ if(t.type!=='match')app.querySelectorAll('.opt').forEach(x=>{const k=+x.dataset.o;x.classList.remove('wrong');if(t.type==='mc'?k===t.a:t.a.includes(k))x.classList.add('right')});
+ fb('ok',`<b>Belegt! +${p} ${p===1?'Punkt':'Punkte'}</b>${t.ex}`);
+ $('check').hidden=true;$('hintBtn').hidden=true;$('next').hidden=false;$('next').focus();
+}
+function fb(k,h){$('fb').innerHTML=`<div class="fb ${k}">${h}</div>`}
+function nextTask(){
+ const r=R[C.r];
+ if(C.t+1<r.tasks.length){C.t++;C.tries=0;C.hint=false;C.pick=null;C.solved=false;C.used=[];room();window.scrollTo(0,0);return}
+ if(C.r===8){password();return}
+ const i=C.r,first=!has(i);
+ if(first){S.mask|=1<<i;S.score=Math.min(127,S.score+C.gained)}save();bar();
+ const unlock=i===0?'Die sieben Fallakten sind jetzt freigegeben.':[1,2,3,4,5,6,7].every(has)?'Alle Fallakten gelöst: Die Schlussredaktion wartet!':'Weiter mit der nächsten Akte.';
+ app.innerHTML=`<section class="band"><div class="done-panel"><div class="big">${WORD[i]}</div><div><h2>${i===0?'Lagebesprechung':'Fallakte '+i} abgeschlossen!</h2>
+ <p>${first?`Du hast <b>${C.gained}</b> von ${r.tasks.length*2} Punkten geholt.`:'Diese Akte hattest du schon gelöst, die Punkte zählen nur beim ersten Mal.'} Buchstabe <b>${WORD[i]}</b> steht an Stelle ${i+1} des Türschlosses.</p>
+ <p>${unlock}</p><p>Dein Speichercode: <b style="font:800 22px Archivo,sans-serif;letter-spacing:.12em">${enc()}</b></p>
+ <button class="btn go" id="toMap" type="button">Zum Schreibtisch</button></div></div></section>`;
+ $('toMap').onclick=home;$('toMap').focus();
+}
+function password(){
+ app.innerHTML=`<section class="band"><div class="done-panel"><div class="big">?</div><div><h2>Das Türschloss</h2>
+ <p>Gib das Lösungswort aus deinen acht Buchstaben ein. Es beschreibt, was jede Information sein muss, bevor sie veröffentlicht wird.</p>
+ <form class="pw" id="pwf"><input id="pw" maxlength="8" autocomplete="off" aria-label="Lösungswort"><button class="btn go" type="submit">Tür öffnen</button></form><div id="fb"></div></div></div></section>`;
+ $('pw').focus();
+ $('pwf').addEventListener('submit',e=>{e.preventDefault();if($('pw').value.trim().toUpperCase()===WORD){if(!has(8)){S.mask|=256;S.score=Math.min(127,S.score+C.gained)}save();bar();win()}else fb('no','<b>Falsches Wort.</b> Schau auf dem Schreibtisch nach, welche Buchstaben im Schloss stehen.')});
+}
+function win(){
+ C=null;
+ app.innerHTML=`<section class="band"><div class="cert"><span class="stamp">BELEGBAR</span><h2>Ernstfall gemeistert!</h2>
+ <p>Hiermit wird bestätigt, dass</p><input id="nm" aria-label="Dein Name" placeholder="Dein Name">
+ <p>sieben echte Falschmeldungen geprüft und die Morgenausgabe sauber redigiert hat: <b>${S.score} von ${MAX} Punkten</b> · Nachweiscode <b>${enc()}</b></p>
+ <h3>Was Profis anders machen</h3><ol>
+ <li><b>Werkzeug nach Problem wählen:</b> Zitat → Archiv und Datenbank; Bild und Video → Rückwärtssuche; Umfrage → Institut und Vergleich; Gewinnspiel → Adresse und offizielle Seite.</li>
+ <li><b>Ereignis und Material trennen:</b> Das Unwetter war echt, das Video nicht. Das Bekennerschreiben war echt, das Video 20 Jahre alt.</li>
+ <li><b>Reichweite ist kein Beleg:</b> Likes, Shares und Kommentare beweisen nichts.</li>
+ <li><b>Genau urteilen:</b> erfunden, manipuliert, alter Kontext, Satire, Betrug oder stimmt.</li></ol>
+ <button class="btn" id="toMap" type="button">Zum Schreibtisch</button></div></section>`;
+ $('toMap').onclick=home;window.scrollTo(0,0);
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(enc());say('Code '+enc()+' kopiert. Schreib ihn dir trotzdem auf!')}catch(e){say('Kopieren nicht möglich. Schreib dir den Code ab: '+enc())}};
+$('load').onclick=()=>{const d=dec($('codeIn').value);if(!d){say('Dieser Code ist ungültig. Codes aus Level 1 oder der Akademie gelten hier nicht.');return}
+ S=d;save();$('codeIn').value='';const n=[...Array(9)].filter((_,i)=>has(i)).length;say(`Code geladen: ${n} von 9 Räumen gelöst, ${S.score} Punkte.`);home()};
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('load').click()});
+window.claude?.hot?.snapshot?.(()=>S);
+function start(data){
+ if(data&&typeof data.mask==='number')S={mask:data.mask,score:data.score||0};
+ else{try{const s=JSON.parse(localStorage.getItem('faktencheck-ernstfall')||'null');if(s&&typeof s.mask==='number')S={mask:s.mask&511,score:Math.min(s.score|0,MAX)}}catch(e){}}
+ home();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
